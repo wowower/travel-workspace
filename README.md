@@ -34,7 +34,7 @@ Windows 也可双击「启动行途.cmd」。打开命令行给出的本机地�
 
 ## 云端部署和发放账号
 
-将本目录作为独立 GitHub 仓库根目录，在 Render 用仓库中的 render.yaml 创建 Blueprint。配置 TRAVEL_CONTACT_EMAIL 为公开的申请邮箱。用下面的命令给每位获邀用户生成随机密码和哈希。
+使用 [Deploy to Render](https://render.com/deploy?repo=https%3A%2F%2Fgithub.com%2Fwowower%2Ftravel-workspace) 连接 GitHub 仓库并创建 Blueprint。Render 会在服务的 Environment 页面生成 `TRAVEL_BOOTSTRAP_PASSWORD`，用账号 `owner` 和该密码登录。试用版的用户自带 API 密钥，创建服务时无需配置站长的 API 密钥。用下面的命令给每位获邀用户生成随机密码和哈希。
 
     node invite.mjs alice
 

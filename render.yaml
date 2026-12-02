@@ -6,5 +6,5 @@ services:
     envVars:
       - key: TRAVEL_CONTACT_EMAIL
         value: "3639170981@qq.com"
-      - key: TRAVEL_ACCOUNTS_JSON
-        sync: false
+      - key: TRAVEL_BOOTSTRAP_PASSWORD
+        generateValue: true

@@ -14,6 +14,11 @@ const contact = process.env.TRAVEL_CONTACT_EMAIL || '3639170981@qq.com';
 const credits = hosted && process.env.TRAVEL_CREDITS_DB && process.env.OPENAI_API_KEY
   ? (await import('./credits.mjs')).openCredits(process.env.TRAVEL_CREDITS_DB) : null;
 const accounts = new Map(Object.entries(JSON.parse(process.env.TRAVEL_ACCOUNTS_JSON || '{}')));
+const bootstrapPassword = process.env.TRAVEL_BOOTSTRAP_PASSWORD;
+if (hosted && bootstrapPassword && !accounts.has('owner')) {
+  if (bootstrapPassword.length < 16) throw new Error('初始账号密码至少需要 16 字符。');
+  accounts.set('owner', createHash('sha256').update(bootstrapPassword).digest('hex'));
+}
 if (hosted && (!/^[\w.!%+-]+@[\w.-]+\.[a-z]{2,}$/i.test(contact) || !accounts.size ||
     [...accounts].some(([user, hash]) => !/^[\w.-]{1,64}$/.test(user) || !/^[a-f0-9]{64}$/.test(hash)))) {
   throw new Error('服务器部署需要有效的 TRAVEL_CONTACT_EMAIL 和 TRAVEL_ACCOUNTS_JSON。');
