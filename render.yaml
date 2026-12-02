@@ -1,0 +1,10 @@
+services:
+  - type: web
+    name: travel-workspace
+    runtime: docker
+    plan: free
+    envVars:
+      - key: TRAVEL_CONTACT_EMAIL
+        value: "3639170981@qq.com"
+      - key: TRAVEL_ACCOUNTS_JSON
+        sync: false

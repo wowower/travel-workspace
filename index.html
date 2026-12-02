@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>行途 · 旅行规划工作台</title>
+<style>
+:root{color-scheme:light;--ink:#132e29;--green:#17463b;--muted:#50655e;--line:#dce6df;--paper:#f4f7f3}
+*{box-sizing:border-box} body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.65 "Microsoft YaHei",system-ui,sans-serif} header,main{width:min(1120px,calc(100% - 40px));margin:auto}
+header{display:flex;align-items:center;justify-content:space-between;min-height:75px;gap:12px} .brand{font-weight:800;font-size:21px}.brand span{display:inline-grid;place-items:center;background:var(--green);color:white;width:34px;height:34px;border-radius:10px;margin-right:10px} a{color:var(--green);text-underline-offset:4px}
+.hero{position:relative;overflow:hidden;background:#14392f;color:#fff;border-radius:24px;padding:44px clamp(24px,6vw,64px);margin-bottom:26px}.hero::after{content:"";position:absolute;inset:-140px -110px -200px 43%;background:repeating-radial-gradient(ellipse at 63% 48%,transparent 0 17px,#a5cc9f46 18px 19px,transparent 20px 34px);transform:rotate(-24deg);pointer-events:none;mask-image:linear-gradient(90deg,transparent,#000 50%)} .hero>*{position:relative;z-index:1}.hero p{color:#d9e8da;margin:4px 0 0}.hero h1{font-size:clamp(30px,6vw,54px);line-height:1.18;margin:0 0 14px;letter-spacing:-.035em}
+.layout{display:grid;grid-template-columns:1.37fr 1fr;gap:22px;align-items:start}.card{border:1px solid var(--line);border-radius:19px;background:white;padding:clamp(18px,3vw,28px);box-shadow:0 5px 18px #19372c08} h2{margin:0 0 16px;font-size:22px} label{display:block;font-size:14px;font-weight:700;margin:0 0 5px} input,textarea{font:inherit;width:100%;padding:10px 12px;border:1px solid #cbd9d0;border-radius:9px;background:#f9fbf8;color:var(--ink)} textarea{min-height:88px;resize:vertical}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.wide{grid-column:1/-1} .field{min-width:0} :focus-visible{outline:3px solid #448466;outline-offset:3px}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}button{cursor:pointer;font:inherit;font-size:14px;font-weight:700;border:1px solid var(--line);background:white;color:var(--green);border-radius:9px;padding:9px 14px}.primary{background:var(--green);color:white;border-color:var(--green)} button:hover{filter:brightness(.94)} .hint,.status{color:var(--muted);font-size:14px;margin:8px 0}.status{min-height:1.4em}.side{display:grid;gap:22px}.output{min-height:150px} footer{padding:22px 0;color:var(--muted);font-size:14px}
+@media(max-width:780px){.layout{grid-template-columns:1fr}} @media(max-width:430px){.grid{grid-template-columns:1fr}header{font-size:13px}}
+.plan{margin-top:24px}.plan article{max-width:100%;overflow-wrap:anywhere}.plan article h1{font-size:clamp(25px,4vw,36px);line-height:1.3}.plan article h2{margin:30px 0 12px;padding-bottom:8px;border-bottom:1px solid var(--line)}.plan article h3{margin:18px 0 8px}.plan article p{margin:9px 0}.table-scroll{overflow-x:auto;border:1px solid var(--line);border-radius:10px;margin:12px 0}.plan table{width:100%;border-collapse:collapse;font-size:14px}.plan td,.plan th{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}.plan th{background:#e9f2eb}.plan tr:nth-child(even){background:#f8faf7}.plan details{margin-top:16px}.plan summary{cursor:pointer;color:var(--green)}
+#plan-actions[hidden]{display:none}
+</style>
+</head>
+<body>
+<header><div class="brand"><span aria-hidden="true">行</span>行途</div><a href="#plan">查看行程草稿</a></header>
+<main>
+<section class="hero"><h1>旅行规划工作台</h1><p>整理出行需求和收藏帖，交给旅游 Agent 查价、排路线。</p></section>
+<div class="layout">
+<form class="card" id="trip">
+<h2>出行需求</h2>
+<div class="grid">
+<div class="field"><label for="origin">出发地</label><input id="origin" name="origin" placeholder="多人可填各自出发地"></div>
+<div class="field"><label for="destination">目的地</label><input id="destination" name="destination" required placeholder="例如哈尔滨、长春"></div>
+<div class="field"><label for="start">出发日期</label><input id="start" name="start" type="date"></div>
+<div class="field"><label for="end">返程日期</label><input id="end" name="end" type="date"></div>
+<div class="field"><label for="people">出行人数</label><input id="people" name="people" type="number" min="1" step="1" placeholder="例如 8"></div>
+<div class="field"><label for="budget">预算</label><input id="budget" name="budget" placeholder="例如人均 4,000 元"></div>
+<div class="field wide"><label for="preferences">交通、住宿和游玩偏好</label><textarea id="preferences" name="preferences" placeholder="例如火车往返、四间双床房、想看冰雕"></textarea></div>
+<div class="field wide"><label for="posts">收藏帖和订房链接</label><textarea id="posts" name="posts" placeholder="贴上小红书、抖音、美团链接或摘录"></textarea></div>
+</div>
+<div class="actions"><button type="submit" class="primary">生成 Agent 请求</button></div>
+</form>
+<div class="side">
+<section class="card"><h2>Agent 请求</h2><p class="hint" id="agent-hint">编辑出行需求后生成请求。</p>
+<label for="request">待发送内容</label><textarea class="output" id="request" readonly></textarea>
+<div id="personal-key" hidden><label for="api-key">你自己的 OpenAI API 密钥</label><input id="api-key" type="password" autocomplete="off" spellcheck="false"><p class="hint">使用 Codex 登录额度时，请在自己的设备上运行本机版。</p><label id="paid-option" hidden><input id="paid" type="checkbox" style="width:auto">使用充值次数（提交后扣一次）</label><a href="mailto:3639170981@qq.com">联系管理员充值</a></div>
+<div class="actions"><button id="run" class="primary" type="button" disabled>运行旅行 Agent</button><button id="copy" type="button" disabled>复制请求</button></div><p id="status" class="status" aria-live="polite"></p></section>
+</div></div>
+<section class="card plan" id="plan" tabindex="-1"><h2>行程与预算</h2><article id="preview"></article><div class="actions" id="plan-actions" hidden><button id="export" type="button">下载行程 Markdown</button></div><details><summary>编辑或粘贴行程原文</summary><label for="result">Agent 返回的方案</label><textarea class="output" id="result"></textarea></details></section>
+<footer>行途 · 本地旅行工作台</footer>
+</main>
+<script>
+const form = document.getElementById('trip');
+const request = document.getElementById('request');
+const copy = document.getElementById('copy');
+const status = document.getElementById('status');
+const result = document.getElementById('result');
+const preview = document.getElementById('preview');
+
+function inline(node, value) {
+  for (const part of value.split(/(\*\*[^*]+\*\*|\[[^\]]+\]\(https?:\/\/[^\s)]+\))/g)) {
+    const link = part.match(/^\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)$/);
+    if (link) {
+      const anchor = document.createElement('a');
+      anchor.textContent = link[1];
+      anchor.href = link[2];
+      anchor.target = '_blank';
+      anchor.rel = 'noopener noreferrer';
+      node.append(anchor);
+    } else if (part.startsWith('**') && part.endsWith('**') && part.length > 4) {
+      const strong = document.createElement('strong');
+      strong.textContent = part.slice(2, -2);
+      node.append(strong);
+    } else node.append(part);
+  }
+}
+
+function renderPlan() {
+  preview.replaceChildren();
+  document.getElementById('plan-actions').hidden = !result.value.trim();
+  if (!result.value.trim()) {
+    preview.textContent = '生成方案后，每日行程、酒店报价、美食和预算会在这里显示。';
+    return;
+  }
+  const lines = result.value.split(/\r?\n/);
+  const cells = line => line.trim().replace(/^\||\|$/g, '').split('|').map(cell => cell.trim());
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i].trim();
+    if (!line) continue;
+    if (line.startsWith('|') && /^\s*\|[\s:|-]+\|\s*$/.test(lines[i + 1] || '')) {
+      const wrapper = document.createElement('div');
+      wrapper.className = 'table-scroll';
+      const table = document.createElement('table');
+      const head = table.createTHead().insertRow();
+      for (const label of cells(line)) {
+        const cell = document.createElement('th');
+        cell.scope = 'col';
+        inline(cell, label);
+        head.append(cell);
+      }
+      const body = table.createTBody();
+      i++;
+      while ((lines[i + 1] || '').trim().startsWith('|')) {
+        const row = body.insertRow();
+        for (const value of cells(lines[++i])) inline(row.insertCell(), value);
+      }
+      wrapper.append(table);
+      preview.append(wrapper);
+      continue;
+    }
+    const heading = line.match(/^(#{1,6})\s+(.+)$/);
+    const node = document.createElement(heading ? 'h' + heading[1].length : 'p');
+    inline(node, heading ? heading[2] : line.replace(/^[-*]\s+/, '• '));
+    preview.append(node);
+  }
+}
+
+document.getElementById('export').addEventListener('click', () => {
+  const url = URL.createObjectURL(new Blob([result.value], {type:'text/markdown;charset=utf-8'}));
+  const download = document.createElement('a');
+  download.href = url;
+  download.download = '行途旅行计划.md';
+  download.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+});
+const storageKey = 'travel-workspace-v1';
+const run = document.getElementById('run');
+const agentToken = document.querySelector('meta[name="local-agent-token"]')?.content;
+const personalKey = document.querySelector('meta[name="agent-provider"]')?.content === 'personal-key';
+const apiKey = document.getElementById('api-key');
+const paid = document.getElementById('paid');
+document.getElementById('paid-option').hidden = !document.querySelector('meta[name="paid-credits"]');
+document.getElementById('personal-key').hidden = !personalKey;
+run.hidden = !agentToken;
+document.getElementById('agent-hint').textContent = agentToken
+  ? (document.querySelector('meta[name="agent-provider"]')
+    ? '通过服务器搜索和规划。运行时可继续阅读已有草稿。'
+    : '通过本机 Codex 查价和规划。运行时可继续阅读已有草稿。')
+  : '使用「启动行途.cmd」打开应用可直接运行旅行 Agent。';
+let running = false;
+const fields = Object.fromEntries([...form.querySelectorAll('[name]')].map(field => [field.name, field]));
+function saveDraft() {
+  try {
+    localStorage.setItem(storageKey, JSON.stringify({trip: Object.fromEntries(new FormData(form)), result: result.value}));
+  } catch {
+    status.textContent = '此浏览器无法保存本地草稿。';
+  }
+}
+try {
+  const saved = JSON.parse(localStorage.getItem(storageKey) || '{}');
+  for (const [key, field] of Object.entries(fields)) field.value = saved.trip?.[key] || '';
+  result.value = saved.result || '';
+} catch {}
+form.addEventListener('input', () => {
+  fields.end.min = fields.start.value;
+  request.value = '';
+  copy.disabled = true;
+  run.disabled = true;
+  status.textContent = '';
+  saveDraft();
+});
+fields.end.min = fields.start.value;
+renderPlan();
+result.addEventListener('input', () => { renderPlan(); saveDraft(); });
+form.addEventListener('submit', event => {
+  event.preventDefault();
+  const details = Object.values(fields).filter(field => field.value.trim())
+    .map(field => field.labels[0].textContent + '：' + field.value.trim());
+  request.value = ['$travel-planner 请根据以下需求制定可执行的旅行计划。', ...details,
+    '主动按每天游览的地区和饭点搜索小红书、抖音等公开推荐，即使我没有发收藏帖也要查。搜索无法核读时，继续查大众点评、美团、地方文旅或商家公开页面。给出具体店名与分店、推荐菜、适合哪天哪顿、推荐来源和核实状态。',
+    '酒店预算是筛选上限。按入住退房日期、房量、人数查订房平台的含必付费用报价。双人间每晚 150 元以内等于两人入住时每人每晚 75 元以内，两者是同一上限。住宿预算只能从查到的房价计算。无可核实报价就列为待核实，不把上限乘以间夜数计入小计；超预算的候选单独标明。优先查无会员及无优惠券也能预订的报价。',
+    '请核实收藏帖的地点和营业信息并查官方车票。目标日期票价未公布时，用同站点、同方向、同席别近期可比票价推算，附来源与参考日期。用 Markdown 输出，不加外层代码块。开头用几行说明路线和预算状态，每天一个三级标题并用短行写时间和活动。酒店、餐厅和车票用紧凑的表格或短条目。最后列出预算小计与待核实项目。'].join('\n\n');
+  copy.disabled = false;
+  run.disabled = running;
+  status.textContent = '请求已生成。';
+});
+run.addEventListener('click', async () => {
+  if (personalKey && !paid.checked && !apiKey.value.trim()) {
+    status.textContent = '请填写你自己的 OpenAI API 密钥。';
+    apiKey.focus();
+    return;
+  }
+  running = true;
+  run.disabled = true;
+  status.textContent = '正在搜索并规划，可能需要几分钟。';
+  try {
+    const response = await fetch('/api/plan', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json', 'X-Agent-Token': agentToken,
+        ...(paid.checked ? {'X-Travel-Paid': '1'} : personalKey ? {'X-OpenAI-API-Key': apiKey.value.trim()} : {})},
+      body: JSON.stringify({prompt: request.value})
+    });
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error || '规划失败，请重试。');
+    result.value = data.plan;
+    renderPlan();
+    status.textContent = '行程已生成。';
+    saveDraft();
+    document.getElementById('plan').focus();
+  } catch (error) {
+    status.textContent = error.message;
+  } finally {
+    running = false;
+    run.disabled = !request.value;
+  }
+});
+copy.addEventListener('click', async () => {
+  try {
+    await navigator.clipboard.writeText(request.value);
+    status.textContent = '已复制。';
+  } catch {
+    request.focus();
+    request.select();
+    status.textContent = '已选中请求，可以手动复制。';
+  }
+});
+</script>
+</body>
+</html>
